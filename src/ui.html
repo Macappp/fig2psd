@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F2PS</title>
+    <style>
+        :root {
+            --primary-color: #007AFF;
+            --primary-hover: #0062cc;
+            --bg-color: #F5F5F7;
+            --card-bg: #FFFFFF;
+            --text-color: #1D1D1F;
+            --secondary-text: #86868B;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 32px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--secondary-text);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .upload-area {
+            border: 2px dashed #D2D2D7;
+            border-radius: var(--border-radius);
+            padding: 40px 20px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-area:hover,
+        .upload-area.drag-over {
+            border-color: var(--primary-color);
+            background-color: rgba(0, 122, 255, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            display: block;
+            color: var(--primary-color);
+        }
+
+        .cta-button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 99px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .cta-button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .cta-button:disabled {
+            background-color: #E5E5EA;
+            color: #C7C7CC;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 500;
+            background-color: #E5E5EA;
+            color: var(--secondary-text);
+            margin-top: 10px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: var(--transition);
+        }
+
+        .status-badge.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .status-badge.processing {
+            background-color: rgba(0, 122, 255, 0.1);
+            color: var(--primary-color);
+        }
+
+        .status-badge.success {
+            background-color: rgba(52, 199, 89, 0.1);
+            color: #34C759;
+        }
+
+        .status-badge.error {
+            background-color: rgba(255, 59, 48, 0.1);
+            color: #FF3B30;
+        }
+
+        .server-config {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .server-config label {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .server-config input {
+            padding: 10px 12px;
+            border: 1px solid #D2D2D7;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .server-config input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .server-config small {
+            font-size: 11px;
+            color: var(--secondary-text);
+        }
+
+        #fileInput {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div>
+            <h1>F2PS Converter</h1>
+            <p style="margin-top: 8px;">Convert Figma files to PSD via server.</p>
+        </div>
+
+        <div class="server-config">
+            <label for="serverUrl">Server URL:</label>
+            <input type="text" id="serverUrl" placeholder="https://pluin-production.up.railway.app"
+                value="https://pluin-production.up.railway.app" />
+            <small>Update this with your deployed Railway URL</small>
+        </div>
+
+        <div class="upload-area" id="dropZone">
+            <input type="file" id="fileInput" accept=".fig">
+            <span class="upload-icon"></span>
+            <p><strong>Click to upload</strong> or drag and drop<br>your .fig file here</p>
+        </div>
+
+        <div id="status" class="status-badge">Waiting for file...</div>
+    </div>
+
+
+
+    <div id="debug-console" style="
+        font-family: monospace;
+        font-size: 10px;
+        text-align: left;
+        margin-top: 20px;
+        color: #888;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+        width: 100%;
+        max-height: 100px;
+        overflow-y: auto;
+        display: none;
+    "></div>
+    <button onclick="document.getElementById('debug-console').style.display = 'block'" style="
+        background: none; border: none; font-size: 9px; color: #ccc; cursor: pointer; margin-top:10px
+    ">Show Debug</button>
+
+    <script src="ui.js"></script>
+</body>
+
+</html>
